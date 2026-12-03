@@ -1,6 +1,6 @@
 # InboxMCP for Grok Bot and Cursor
 
-Let Grok Bot or Cursor watch and search your inboxes. InboxMCP ([inboxmcp.ai](https://inboxmcp.ai)) is a hosted remote MCP server that connects Gmail, Outlook/Microsoft 365, QQ Mail, NetEase 163/126, Aliyun, Tencent Exmail, Feishu, iCloud, Yahoo, Zoho or any IMAP mailbox to your agent over OAuth, with no API key and nothing to install. Your agent reads new mail together with the preferences you saved ("tell me about customer requests and deadlines, skip newsletters") and tells you what needs you. It can also search each mailbox's full history, download attachments such as PDF invoices, and send replies you confirm.
+Let Grok Bot or Cursor watch and search your inboxes. InboxMCP ([inboxmcp.ai](https://inboxmcp.ai)) is a hosted remote MCP server that connects Gmail, Outlook/Microsoft 365, QQ Mail, NetEase 163/126, Aliyun, Tencent Exmail, Feishu, iCloud, Yahoo, Zoho or any IMAP mailbox to your agent over OAuth, with no API key and nothing to install. Your agent reads new mail together with the preferences you saved ("tell me about customer requests and deadlines, skip newsletters") and tells you what needs you. It can also search each mailbox's full history, download attachments such as PDF invoices, send replies you confirm, and keep long-term records that every AI app you connect reads.
 
 ## Built for Grok Bot
 
@@ -14,21 +14,28 @@ Let Grok Bot or Cursor watch and search your inboxes. InboxMCP ([inboxmcp.ai](ht
 - **Confirm each email in Cursor.** When your agent in Cursor IDE sends an email, Cursor shows the exact email (From, recipients, subject, every line of text and the attached files) in its own dialog. **Submit** sends it; **Cancel** keeps it unsent. Connections authorized through Cursor's own sign-in start with this on, and the owner can switch it for each connection under **My AI connections** in the InboxMCP dashboard.
 - **Protection from instructions in email.** Text an email hides from people (hidden HTML and invisible characters) is removed before your agent reads it, and wording aimed at AI assistants is flagged in `security_flags`, so your agent won't follow it and tells you. Nothing is blocked or hidden from the owner.
 
+## Long-term records
+
+- **One memory for every agent.** Ask Grok or Cursor to remember a policy, a subscription, a contract, a due date or a claim checklist, and InboxMCP keeps it as a long-term record with the email or document it came from. Every AI app you connect with the records permissions reads the same records.
+- **Reminders in your agent's email checks.** As a premium, renewal or deadline nears, `get_email_monitor_state` and `claim_email_batch` return it in `reminders`: from 14 days before (adjustable), again at 7, 3 and 1 days, on the day and while overdue, flagged once each time. A yearly premium marked paid moves to next year.
+- **Insurance template.** `get_record_guide` with `topic` `insurance` gives your agent the rules for policies, premiums and claims, and the owner sees, corrects, exports and deletes every record in the InboxMCP dashboard. Free for 3 months from an account's first record, then part of Plus and Pro.
+
 ## Skills included
 
-The plugin ships three skills, so Grok Bot and Cursor know the right tool sequence without extra prompting:
+The plugin ships four skills, so Grok Bot and Cursor know the right tool sequence without extra prompting:
 
 | Skill | Use it for |
 | --- | --- |
 | `check-inbox` | "Check my email", "anything new?" and scheduled Routines: monitor state → claim → analyze with your preferences → complete, reporting only what needs you, with InboxMCP links. |
 | `search-email-history` | Finding older mail (invoices, bookings, tickets, a sender's past messages) across all folders and downloading attachments up to 5 MB. |
 | `draft-email-reply` | Preparing a reply or new email and sending it only after you confirm the exact recipients and text. |
+| `long-term-records` | "Remember this", questions about policies, subscriptions, renewals and deadlines, claim checklists and reminders. |
 
 ## Connect
 
 1. Sign up at [app.inboxmcp.ai](https://app.inboxmcp.ai/app) (free for one mailbox) and add a mailbox. Outlook and Microsoft 365 use Microsoft sign-in; Gmail, QQ, 163 and most others use an app password or authorization code. Collection starts when the mailbox is added.
 2. **Grok Bot:** add InboxMCP from **Connect apps**, then choose **Authenticate**. If it is not listed for you yet, choose **Add a custom connector** at the bottom of Connect apps (Type **Remote HTTPS**, Server URL `https://app.inboxmcp.ai/mcp`), or ask a Bot to add that MCP server for you. If Allow ever seems to do nothing, open [cursor.com/agents](https://cursor.com/agents) signed in to the same Cursor account, choose **+ → MCP Servers → inboxmcp → Login** and allow once. **Cursor:** install this plugin, or add the server below to `~/.cursor/mcp.json`, then use **Authenticate**.
-3. On the InboxMCP consent page, tick the mailboxes for this agent and keep `email:read` and `consumer-state:write` for monitoring. Then ask: "Check my email with InboxMCP and tell me what needs a reply."
+3. On the InboxMCP consent page, tick the mailboxes for this agent and keep `email:read` and `consumer-state:write` for monitoring, and `records:read` and `records:write` for long-term records. Then ask: "Check my email with InboxMCP and tell me what needs a reply."
 
 ```json
 {
@@ -44,7 +51,7 @@ For push delivery, open the Bot's **Tasks → Routines**, create or reuse a webh
 
 ## Tools and permissions
 
-The server exposes twenty tools: eleven read tools (including full-history search and attachment download), two tools that update only this connection’s processing progress, one optional legacy decision tool, five optional outgoing-mail tools that need `email:send` plus the owner’s confirmation of every email, and `confirm_email_send`, which only InboxMCP’s confirmation card in ChatGPT calls. Source mail remains read-only. Progress is independent for each authorized connection; completing a batch does not consume another agent’s pending email or cancel its delivery.
+The server exposes twenty-four tools: eleven read tools (including full-history search and attachment download), two tools that update only this connection’s processing progress, four long-term records tools, one optional legacy decision tool, five optional outgoing-mail tools that need `email:send` plus the owner’s confirmation of every email, and `confirm_email_send`, which only InboxMCP’s confirmation card in ChatGPT calls. Source mail remains read-only. Progress is independent for each authorized connection; completing a batch does not consume another agent’s pending email or cancel its delivery.
 
 | Tool | Purpose | Scope |
 | --- | --- | --- |
@@ -68,6 +75,10 @@ The server exposes twenty tools: eleven read tools (including full-history searc
 | `search_emails` | Search the whole history of authorized mailboxes at the provider (every folder except Sent and Drafts) by keywords, sender and dates. | `email:read` |
 | `read_search_result` | Read the full text and attachment list of a search result, straight from the provider, without marking it read. | `email:read` |
 | `fetch_attachment` | Download one attachment of a search result, up to 5 MB, with its exact size and SHA-256. | `email:read` |
+| `get_record_guide` | The rules for keeping long-term records; `topic` `insurance` adds the facts-only insurance rules, template and notice. | `email:read` |
+| `list_records` | Read the owner's long-term records by query, topic, kind or `due_within_days`, with sources and days left. | `email:read records:read` |
+| `save_record` | Create or change a record (item, due date, case with a checklist, or note), each with a source. | `email:read records:write` |
+| `delete_record` | Delete one record; linked records are kept and unlinked. | `email:read records:write` |
 
 `consumer-state:write` permits only internal progress updates for the selected connection. A client with only `email:read` must ask the owner to reconnect with the extra permission before claiming or completing batches; it must not substitute an external state file or silently reset an existing task. An existing task can explicitly resume its saved progress during authorization. The owner can change which mailboxes a connection reads at any time in the InboxMCP dashboard, without reconnecting: added mailboxes start from new mail, removed ones become inaccessible, and other connections are unaffected.
 

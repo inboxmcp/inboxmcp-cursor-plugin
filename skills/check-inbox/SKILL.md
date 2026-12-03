@@ -13,7 +13,8 @@ InboxMCP keeps this connection's processing progress on its side. A run claims t
    - If it reports `not_configured` or a missing `consumer-state:write` permission, ask the owner to reconnect InboxMCP and tick that permission on the consent page. Do not keep your own state file instead.
    - Tell the owner about each item in `owner_actions` whose `notify_owner` is true, with its `dashboard_url` (for example "Update password" for a mailbox whose login was refused). Items with `notify_owner` false were already reported.
    - A mailbox marked `retrying` has a temporary failure that InboxMCP retries by itself. Do not report it.
-2. Call `claim_email_batch`.
+   - With the records permission, `reminders` lists the owner's long-term records that fall due soon, such as a premium or renewal. Tell the owner about each one whose `notify_owner` is true, even when no email is new.
+2. Call `claim_email_batch`. Its `reminders` work the same way: a reminder is flagged only once, in whichever response comes first.
    - `idle`: nothing new for this connection. Say so in one line, plus any owner actions from step 1.
    - `busy`: another run holds the batch. Wait `retry_after` and try once more, or stop and let the next scheduled run continue.
    - `deferred` only: wait until `next_retry_at`; do not loop.
