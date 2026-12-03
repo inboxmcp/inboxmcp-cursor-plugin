@@ -5,13 +5,14 @@ description: Search the full history of the owner's mailboxes with InboxMCP and 
 
 # Search email history and download attachments
 
-`search_emails` searches at the mail provider, so it covers all history, not only mail InboxMCP collected recently. It searches every folder except Sent and Drafts, including Archive, Spam and Trash.
+`search_emails` searches at the mail provider, so it covers all history, not only mail InboxMCP collected recently. It searches every folder except Drafts, including Archive, Sent, Spam and Trash.
 
 ## Steps
 
 1. Call `search_emails` with what the user gave you:
    - `keywords` (at most 20), `sender`, and `since` / `before` dates to narrow the range;
-   - `mailbox_ids` if the user named a mailbox (get IDs from `list_mailboxes`).
+   - `mailbox_ids` if the user named a mailbox (get IDs from `list_mailboxes`);
+   - `folders: "sent"` when the user asks what they sent or wrote to someone, with that person's name or address as a keyword. Sent results also list `recipients`.
 2. Results come newest first. Keep calling with `next_cursor` until it is null or you have enough. A page can be empty while the search continues, so check `next_cursor`, not the page size.
 3. Check each mailbox's status in the response. If a mailbox failed, tell the user which one and the provider's error text. `match_scope: subject_and_sender` means that provider cannot search message text (Aliyun), so only subjects and senders were matched; say so if nothing was found.
 4. Open a result with `read_search_result` and its `message_ref`. Use `view_url` only when it is returned. When it is null, the message has no InboxMCP link: name the sender, subject and date instead, and never build a link.
