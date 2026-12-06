@@ -7,7 +7,7 @@ Let Grok Bot or Cursor watch and search your inboxes. InboxMCP ([inboxmcp.ai](ht
 - **Sign-in that starts when Grok connects.** Grok Bot adds MCP servers through Cursor's hosted MCP client. InboxMCP answers the first unauthenticated connection with the OAuth challenge, so the Authorize card appears right away; dynamic client registration, PKCE and refresh tokens are supported. Callbacks on `cursor.com`, `www.cursor.com`, `localhost` (any port) and `cursor://anysphere.cursor-mcp` are accepted, including the redirect between the two Cursor hostnames. Grok Bot has been connected this way since 2026-10-10.
 - **New mail pushed to your own Routine.** Besides the MCP tools, InboxMCP can deliver each new email, with your saved preferences, straight to a webhook-triggered Grok Bot Routine, so Grok acts on it as soon as it arrives instead of polling. The owner turns delivery on per mailbox; failed deliveries are retried with backoff, and arrivals can be grouped into small batches. In the week to 2026-10-18, 616 emails were delivered to a Grok Bot Routine this way.
 - **Progress kept for the agent.** Each connection has its own processing progress inside InboxMCP: claim a batch, analyze it, complete what was handled. A scheduled run never reports the same email twice, and no Notion page, file or cursor is needed.
-- **The owner stays in control.** The owner ticks which mailboxes and permissions each connection gets on the consent page, and can change the mailboxes later without reconnecting. Source mail is read-only: nothing is deleted, moved or marked read. Optional replies are only drafts until the owner confirms each one, in Cursor's own dialog or in InboxMCP.
+- **The owner stays in control.** The owner ticks which mailboxes and permissions each connection gets on the consent page, and can change the mailboxes later without reconnecting. Source mail is never deleted or moved; with the organize permission the agent marks emails read or unread and stars them when you ask. Optional replies are only drafts until the owner confirms each one, in Cursor's own dialog or in InboxMCP.
 
 ## Built for Cursor
 
@@ -35,7 +35,7 @@ The plugin ships four skills, so Grok Bot and Cursor know the right tool sequenc
 
 1. Sign up at [app.inboxmcp.ai](https://app.inboxmcp.ai/app) (free for one mailbox) and add a mailbox. Outlook and Microsoft 365 use Microsoft sign-in; Gmail, QQ, 163 and most others use an app password or authorization code. Collection starts when the mailbox is added.
 2. **Grok Bot:** add InboxMCP from **Connect apps**, then choose **Authenticate**. If it is not listed for you yet, choose **Add a custom connector** at the bottom of Connect apps (Type **Remote HTTPS**, Server URL `https://app.inboxmcp.ai/mcp`), or ask a Bot to add that MCP server for you. If Allow ever seems to do nothing, open [cursor.com/agents](https://cursor.com/agents) signed in to the same Cursor account, choose **+ → MCP Servers → inboxmcp → Login** and allow once. **Cursor:** install this plugin, or add the server below to `~/.cursor/mcp.json`, then use **Authenticate**.
-3. On the InboxMCP consent page, tick the mailboxes for this agent and keep `email:read` and `consumer-state:write` for monitoring, and `records:read` and `records:write` for long-term records. Then ask: "Check my email with InboxMCP and tell me what needs a reply."
+3. On the InboxMCP consent page, tick the mailboxes for this agent and keep `email:read` and `consumer-state:write` for monitoring, and `records:read` and `records:write` for long-term records. Sending (`email:send`, with its confirmation box) and marking emails read or starred (`email:organize`) start ticked too; every email still waits for your confirmation in Cursor's dialog or in InboxMCP. Then ask: "Check my email with InboxMCP and tell me what needs a reply."
 
 ```json
 {
@@ -51,7 +51,7 @@ For push delivery, open the Bot's **Tasks → Routines**, create or reuse a webh
 
 ## Tools and permissions
 
-The server exposes twenty-four tools: eleven read tools (including full-history search and attachment download), two tools that update only this connection’s processing progress, four long-term records tools, one optional legacy decision tool, five optional outgoing-mail tools that need `email:send` plus the owner’s confirmation of every email, and `confirm_email_send`, which only InboxMCP’s confirmation card in ChatGPT calls. Source mail remains read-only. Progress is independent for each authorized connection; completing a batch does not consume another agent’s pending email or cancel its delivery.
+The server exposes twenty-five tools: eleven read tools (including full-history search and attachment download), `mark_emails`, which marks emails read or unread and stars them with `email:organize`, two tools that update only this connection’s processing progress, four long-term records tools, one optional legacy decision tool, five optional outgoing-mail tools that need `email:send` plus the owner’s confirmation of every email, and `confirm_email_send`, which only InboxMCP’s confirmation card in ChatGPT calls. Source mail is never deleted or moved. Progress is independent for each authorized connection; completing a batch does not consume another agent’s pending email or cancel its delivery.
 
 | Tool | Purpose | Scope |
 | --- | --- | --- |
@@ -75,6 +75,7 @@ The server exposes twenty-four tools: eleven read tools (including full-history 
 | `search_emails` | Search the whole history of authorized mailboxes at the provider (every folder except Drafts, sent mail included) by keywords, sender and dates; `folders` `sent` finds only what you sent, with recipients. | `email:read` |
 | `read_search_result` | Read the full text and attachment list of a search result, straight from the provider, without marking it read. | `email:read` |
 | `fetch_attachment` | Download one attachment of a search result, up to 5 MB, with its exact size and SHA-256. | `email:read` |
+| `mark_emails` | Mark up to 50 emails read or unread and star or unstar them in the owner's mailbox, by `message_id` or search `message_ref`. Only those two marks change; nothing is moved, deleted or sent. | `email:read email:organize` |
 | `get_record_guide` | The rules for keeping long-term records; `topic` `insurance` adds the facts-only insurance rules, template and notice. | `email:read` |
 | `list_records` | Read the owner's long-term records by query, topic, kind or `due_within_days`, with sources and days left. | `email:read records:read` |
 | `save_record` | Create or change a record (item, due date, case with a checklist, or note), each with a source. | `email:read records:write` |

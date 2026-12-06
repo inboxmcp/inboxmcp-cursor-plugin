@@ -23,6 +23,10 @@ InboxMCP keeps this connection's processing progress on its side. A run claims t
 5. Call `complete_email_batch` with the `batch_id` and every event ID you finished, including emails you decided to keep silent. Put an ID in `deferred_event_ids` only while its `retry_can_help` is true. When `retry_can_help` is false, decide from the sender, subject and available text, tell the owner with `view_url` if you cannot rule out that it matters, then complete it. Complete within the 15-minute lease.
 6. If more ready mail remains, claim the next batch and repeat.
 
+## Marking read and starring
+
+When the owner asks ("mark those as read", "star the invoice") or their saved preferences say to, call `mark_emails` with the emails' `message_id` values and `read` and/or `starred` set to true or false. It needs the `email:organize` permission; if it is missing, ask the owner to reconnect InboxMCP in Cursor and keep the permission to mark emails read and star them ticked. Each email gets its own status: `updated` shows its read and star state as the mail server now reports it, `not_found` means it was moved or deleted, and `unsupported` covers mailboxes connected through Microsoft or Google sign-in. Checking, claiming and completing never mark mail read by themselves.
+
 ## Scheduling
 
 For "keep an eye on my inbox", create a scheduled Routine in Grok Bot (or a scheduled task in your client) that runs these steps, for example every hour. InboxMCP's progress makes each run pick up exactly where the last one stopped.
