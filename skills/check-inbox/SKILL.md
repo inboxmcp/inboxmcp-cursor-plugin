@@ -25,7 +25,7 @@ InboxMCP keeps this connection's processing progress on its side. A run claims t
 
 ## Marking read and starring
 
-When the owner asks ("mark those as read", "star the invoice") or their saved preferences say to, call `mark_emails` with the emails' `message_id` values and `read` and/or `starred` set to true or false. It needs the `email:organize` permission; if it is missing, ask the owner to reconnect InboxMCP in Cursor and keep the permission to mark emails read and star them ticked. Each email gets its own status: `updated` shows its read and star state as the mail server now reports it, `not_found` means it was moved or deleted, and `unsupported` covers mailboxes connected through Microsoft or Google sign-in. Checking, claiming and completing never mark mail read by themselves.
+When the owner asks ("mark those as read", "star the invoice") or their saved preferences say to, call `mark_emails` with the emails' `message_id` values and `read` and/or `starred` set to true or false. It needs the `email:organize` permission; if it is missing, ask the owner to reconnect InboxMCP in Cursor and keep the permission to mark emails read and star them ticked. Each email gets its own status: `updated` shows its read and star state as the mail server now reports it, `not_found` means it was moved or deleted, `unsupported` covers mailboxes connected through Microsoft or Google sign-in, and `failed` with `retry_can_help` true means the mail server took the change but did not show it yet: call `mark_emails` again once for those emails. Checking, claiming and completing never mark mail read by themselves.
 
 ## Scheduling
 
