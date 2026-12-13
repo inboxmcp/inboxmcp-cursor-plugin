@@ -11,7 +11,9 @@ Let Grok Bot or Cursor watch and search your inboxes. InboxMCP ([inboxmcp.ai](ht
 
 ## Built for Cursor
 
-- **Confirm each email in Cursor.** When your agent in Cursor IDE sends an email, Cursor shows the exact email (From, recipients, subject, every line of text and the attached files) in its own dialog. **Submit** sends it; **Cancel** keeps it unsent. Connections authorized through Cursor's own sign-in start with this on, and the owner can switch it for each connection under **My AI connections** in the InboxMCP dashboard.
+- **Confirm each email in Cursor.** When your agent in Cursor IDE sends an email, Cursor shows the exact email (From, recipients, subject, every line of text and each attached file with its name, size and a link to open it) in its own dialog, in the email's language. **Submit** sends it; **Cancel** keeps it unsent. Connections authorized through Cursor's own sign-in start with this on, and the owner can switch it for each connection under **My AI connections** in the InboxMCP dashboard.
+- **Files your agent makes, up to 10 MB.** Cursor and Grok Bot run commands, so your agent can make a quote, report or spreadsheet, upload it through a one-time link from `create_attachment_upload` (`curl -T`), and attach it with `upload_id`.
+- **Other From addresses.** Add an address such as sales@yourcompany.com to an IMAP mailbox in the InboxMCP dashboard and enter the code InboxMCP emails to it; `get_sending_status` lists it in `from_aliases`, and your agent sends an email from it with `from_address`.
 - **Protection from instructions in email.** Text an email hides from people (hidden HTML and invisible characters) is removed before your agent reads it, and wording aimed at AI assistants is flagged in `security_flags`, so your agent won't follow it and tells you. Nothing is blocked or hidden from the owner.
 
 ## Long-term records
@@ -51,7 +53,7 @@ For push delivery, open the Bot's **Tasks → Routines**, create or reuse a webh
 
 ## Tools and permissions
 
-The server exposes twenty-five tools: eleven read tools (including full-history search and attachment download), `mark_emails`, which marks emails read or unread and stars them with `email:organize`, two tools that update only this connection’s processing progress, four long-term records tools, one optional legacy decision tool, five optional outgoing-mail tools that need `email:send` plus the owner’s confirmation of every email, and `confirm_email_send`, which only InboxMCP’s confirmation card in ChatGPT calls. Source mail is never deleted or moved. Progress is independent for each authorized connection; completing a batch does not consume another agent’s pending email or cancel its delivery.
+The server exposes twenty-six tools: eleven read tools (including full-history search and attachment download), `mark_emails`, which marks emails read or unread and stars them with `email:organize`, two tools that update only this connection’s processing progress, four long-term records tools, one optional legacy decision tool, six optional outgoing-mail tools that need `email:send` plus the owner’s confirmation of every email, and `confirm_email_send`, which only InboxMCP’s confirmation card in ChatGPT calls. Source mail is never deleted or moved. Progress is independent for each authorized connection; completing a batch does not consume another agent’s pending email or cancel its delivery.
 
 | Tool | Purpose | Scope |
 | --- | --- | --- |
@@ -66,7 +68,8 @@ The server exposes twenty-five tools: eleven read tools (including full-history 
 | `claim_email_batch` | Lease this connection’s pending emails with saved preferences and authentic message links. | `email:read consumer-state:write` |
 | `complete_email_batch` | Acknowledge only issued event IDs that this run completed, including silent outcomes. Unfinished events stay pending. | `email:read consumer-state:write` |
 | `report_email_decision` | Legacy option: record `notify`, `digest` or `silent` and stop remaining legacy/Grok delivery for that event. It does not alter independent progress or MCP Events queues. | `email:read decisions:write` |
-| `prepare_email_draft` | Create a draft (plain text or Markdown, optional attachments from earlier emails or small files, the mailbox's signature and reply threading) and return the owner's review link; it never sends. | `email:read email:send` |
+| `prepare_email_draft` | Create a draft (plain text or Markdown, optional attachments from earlier emails, small files or uploads, another From address the owner verified, the mailbox's signature and reply threading) and return the owner's review link; it never sends. | `email:read email:send` |
+| `create_attachment_upload` | Get a one-time link to upload a file of up to 10 MB the agent made, then attach it to a draft with `upload_id`; it never sends. | `email:read email:send` |
 | `get_email_draft` | Read a draft's review status, undo time, send result, Sent copy, attachments and bounce reports. | `email:read email:send` |
 | `cancel_email_send` | Stop a confirmed email during its undo window (10 seconds by default). | `email:read email:send` |
 | `save_draft_to_mailbox` | Place an unconfirmed draft in the mailbox's own Drafts folder for the owner to send from their mail app. | `email:read email:send` |

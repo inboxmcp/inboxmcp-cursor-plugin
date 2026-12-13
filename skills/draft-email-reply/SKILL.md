@@ -5,14 +5,16 @@ description: Draft a reply or new email with InboxMCP and send it only after the
 
 # Draft and send email with owner confirmation
 
-InboxMCP never sends on the agent's own decision. The agent prepares an exact draft, the owner reviews the recipients, text and attached files, and only a confirmed draft is sent. Sent mail is saved in the mailbox's Sent folder, like a normal mail app.
+InboxMCP never sends on the agent's own decision. The agent prepares an exact draft, the owner reviews the From address, recipients, text and attached files (each with its name, size and a link to open it), and only a confirmed draft is sent. Sent mail is saved in the mailbox's Sent folder, like a normal mail app.
 
 ## Steps
 
 1. Call `get_sending_status`. Continue only for a mailbox whose outgoing mail is enabled and where this connection has `email:send`. If it is not set up, tell the owner to turn on outgoing mail for that mailbox in the InboxMCP dashboard, or to reconnect with `email:send` ticked.
 2. Agree on the recipients, subject and the gist with the user, then call `prepare_email_draft`.
    - Use `format: "markdown"` for bold text, lists or links; recipients see them formatted, and the owner can preview it.
-   - To send a file from an earlier email, such as a quote, pass `attachments: [{"message_ref": ..., "attachment_id": ...}]` from a `search_emails` result. A small file you made (up to 40 KB) can go as `{"filename", "content_base64", "content_type"}`. For a file on the owner's computer, ask them to add it at `review_url`.
+   - To send a file from an earlier email, such as a quote, pass `attachments: [{"message_ref": ..., "attachment_id": ...}]` from a `search_emails` result. A small file you made (up to 40 KB) can go as `{"filename", "content_base64", "content_type"}`.
+   - A larger file you made or can read where you run commands, up to 10 MB: call `create_attachment_upload` with its file name, send the file with the returned `curl -T` command (one PUT to `upload_url`; the link works once, for an hour), then pass `{"upload_id": ...}` in `attachments`. A file must be what its name says (a `.pdf` is a PDF). For a file only the owner has, ask them to add it at `review_url`.
+   - To send from another of the mailbox's addresses, such as sales@, pass `from_address` with one of that mailbox's `from_aliases` from `get_sending_status`. The owner adds and verifies those addresses in the InboxMCP dashboard; without `from_address` the mailbox's own address is used.
    - The mailbox's saved signature is added automatically; replies stay in the same thread.
    - Recipients, subject and text cannot change: to change them, prepare a new draft.
 3. Call `send_email` with the `draft_id`.
